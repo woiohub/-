@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "Abyssinian",
+    "Bengal",
+    "Birman",
+    "Bombay",
+    "British_Shorthair",
+    "Maine_Coon",
+    "Persian",
+    "Ragdoll",
+    "Siamese",
+    "Sphynx"
+  ],
+  "num_classes": 10
+}
