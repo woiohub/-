@@ -107,8 +107,9 @@ CatClassifier::CatClassifier(const std::string& model_path,
     input_names_.resize(num_input_nodes);
     input_shapes_.resize(num_input_nodes);
     for (size_t i = 0; i < num_input_nodes; ++i) {
-        // 获取输入名称（需要手动释放内存）
-        char* input_name = session_->GetInputName(i, allocator);
+        // 获取输入名称（使用GetInputNameAllocated API）
+        Ort::AllocatedStringPtr input_name_ptr = session_->GetInputNameAllocated(i, allocator);
+        std::string input_name(input_name_ptr.get());
         input_names_[i] = input_name;
 
         // 获取输入shape
@@ -121,16 +122,15 @@ CatClassifier::CatClassifier(const std::string& model_path,
             if (j < input_shape.size() - 1) std::cout << ", ";
         }
         std::cout << "]" << std::endl;
-
-        // 释放名称内存
-        allocator.Free(input_name);
     }
 
     // 获取输出名称和shape
     output_names_.resize(num_output_nodes);
     output_shapes_.resize(num_output_nodes);
     for (size_t i = 0; i < num_output_nodes; ++i) {
-        char* output_name = session_->GetOutputName(i, allocator);
+        // 获取输出名称（使用GetOutputNameAllocated API）
+        Ort::AllocatedStringPtr output_name_ptr = session_->GetOutputNameAllocated(i, allocator);
+        std::string output_name(output_name_ptr.get());
         output_names_[i] = output_name;
 
         auto output_shape = session_->GetOutputTypeInfo(i).GetTensorTypeAndShapeInfo().GetShape();
@@ -142,8 +142,6 @@ CatClassifier::CatClassifier(const std::string& model_path,
             if (j < output_shape.size() - 1) std::cout << ", ";
         }
         std::cout << "]" << std::endl;
-
-        allocator.Free(output_name);
     }
 
     // 5. 加载类别标签
